@@ -1,54 +1,65 @@
-import { useState } from "react"
+import FormTask from "./tasks/components/FormTask"
+import useTask from "./tasks/hooks/useTask"
+import { ArrowUp, Check, Edit2, MoreHorizontal, PlusCircle, Trash2 } from 'lucide-react'
 
 const TodoApp = () => {
 
-    const [task, setTask] = useState("")
-    const [tasks, setTasks] = useState<string[]>([])
-
-    const handleAdd = () => {
-        setTasks([...tasks, task])
-        setTask("")
-    }
-
-    const handleDelete = () => {
-        console.log("eliminar tarea")
-    }
-
-    const handleEdit = () => {
-        console.log("editar tarea")
-    }
-
-    const handleOptions = () => {
-        console.log("opciones")
-    }
-
+    const {
+        task, tasks, newTask, id,
+        handleAdd,
+        handleDelete,
+        handleEdit,
+        handleSave,
+        handleOnChange,
+    } = useTask()
 
     return (
         <main>
             <h1>Bandeja</h1>
-            <input
-                value={task}
-                type="text"
-                placeholder="Añade tu tarea"
-                onChange={(e) => setTask(e.target.value)}
+
+            <FormTask
+                task={task}
+                onChange={handleOnChange}
+                save={handleSave}
+                placeholder={'Añade tu tarea'}
+                icon={Check}
             />
+
+            {tasks.map((task) => (
+                id !== task.id ?
+                    <div key={task.id} style={{ display: 'flex', alignItems: 'center' }}>
+                        <span>
+                            <Check size={14} />
+                        </span>
+                        <p>{task.title}</p>
+                        <button onClick={() => handleDelete(task.id)}>
+                            <Trash2 />
+                        </button>
+                        <button onClick={() => handleEdit(task)}>
+                            <Edit2 />
+                        </button>
+                        <button>
+                            <MoreHorizontal />
+                        </button>
+                    </div>
+                    :
+                    <FormTask
+                        key={task.id}
+                        task={newTask}
+                        onChange={handleOnChange}
+                        save={handleSave}
+                        icon={ArrowUp}
+                    />
+            )
+            )}
+
+
             <button onClick={handleAdd}>
+                <span>
+                    <PlusCircle />
+                </span>
                 Añadir Tarea
             </button>
-            {tasks.map((task, index) => (
-                <div>
-                    <p>Tarea</p>
-                    <button onClick={handleDelete}>
-                        Eliminar
-                    </button>
-                    <button onClick={handleEdit}>
-                        Editar
-                    </button>
-                    <button onClick={handleOptions}>
-                        Opciones
-                    </button>
-                </div>
-            ))}
 
         </main>
     )
